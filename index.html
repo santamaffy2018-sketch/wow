@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Важная новость ❤️</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; overflow: hidden; font-family: Georgia, 'Times New Roman', serif; }
+
+  /* ============ Конфетти ============ */
+  #confetti { position: fixed; inset: 0; pointer-events: none; z-index: 100; }
+
+  /* ============ Сцены ============ */
+  .scene {
+    position: fixed; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 20px;
+    opacity: 0; visibility: hidden;
+    transition: opacity 0.6s ease, visibility 0.6s;
+  }
+  .scene.show { opacity: 1; visibility: visible; }
+
+  /* Розово-голубые фоны */
+  #scene1, #scene2 { 
+    background: radial-gradient(circle at 50% 40%, #ffffff 0%, #fce4ec 40%, #e3f2fd 100%); 
+  }
+  #scene3 {
+    background:
+      radial-gradient(circle at 20% 20%, rgba(255,182,193,0.4) 0%, transparent 40%),
+      radial-gradient(circle at 80% 30%, rgba(173,216,230,0.4) 0%, transparent 40%),
+      radial-gradient(circle at 50% 85%, rgba(255,107,157,0.2) 0%, transparent 50%),
+      linear-gradient(135deg, #fff5f7 0%, #f0f8ff 100%);
+  }
+
+  /* ============ Сцена 1: кнопка ============ */
+  .content { text-align: center; max-width: 500px; }
+  .heart { font-size: 54px; margin-bottom: 24px; animation: heartbeat 1.5s ease-in-out infinite; }
+  @keyframes heartbeat {
+    0%,100% { transform: scale(1); } 25% { transform: scale(1.15); }
+    50% { transform: scale(1); } 75% { transform: scale(1.1); }
+  }
+  .big-btn {
+    font-family: inherit; font-size: 20px; font-weight: 600; color: #fff;
+    background: linear-gradient(135deg, #ff6b9d, #e8437f);
+    border: none; border-radius: 50px; padding: 20px 36px; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(232,67,127,0.4), 0 0 0 0 rgba(232,67,127,0.6);
+    animation: pulse 2s infinite; transition: transform 0.2s; line-height: 1.3;
+  }
+  .big-btn:hover { transform: scale(1.05); }
+  .big-btn:active { transform: scale(0.98); }
+  @keyframes pulse {
+    0%   { box-shadow: 0 10px 30px rgba(232,67,127,0.4), 0 0 0 0 rgba(232,67,127,0.6); }
+    70%  { box-shadow: 0 10px 30px rgba(232,67,127,0.4), 0 0 0 20px rgba(232,67,127,0); }
+    100% { box-shadow: 0 10px 30px rgba(232,67,127,0.4), 0 0 0 0 rgba(232,67,127,0); }
+  }
+  .hint { margin-top: 24px; font-size: 15px; color: #8c7a82; font-style: italic; }
+
+  /* ============ Сцена 2: конверт ============ */
+  .envelope {
+    position: relative; width: 320px; height: 220px; max-width: 90vw;
+    perspective: 1200px;
+    transform: scale(0.8);
+    transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  #scene2.show .envelope { transform: scale(1); }
+
+  .env-back {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #e8437f, #c92d6b);
+    border-radius: 8px; box-shadow: 0 25px 50px rgba(0,0,0,0.15); z-index: 1;
+  }
+  .env-letter {
+    position: absolute; top: 45%; left: 20px; right: 20px; bottom: 20px;
+    background: #fffaf0; border-radius: 6px; z-index: 2;
+    display: flex; align-items: center; justify-content: center; font-size: 50px;
+    transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+  .env-letter.slide-up { transform: translateY(-70px); }
+  .env-front {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #ff85a8, #f06292);
+    clip-path: polygon(0 0, 50% 50%, 100% 0, 100% 100%, 0 100%);
+    border-radius: 8px; z-index: 3;
+  }
+  .env-flap {
+    position: absolute; top: 0; left: 0; right: 0; height: 55%;
+    background: linear-gradient(180deg, #ff9bb8, #f06292);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center; transform: rotateX(0deg);
+    transition: transform 0.9s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 8px 8px 0 0; z-index: 4;
+    display: flex; align-items: center; justify-content: center; padding-bottom: 20px;
+  }
+  .env-flap.open { transform: rotateX(180deg); }
+  .seal {
+    position: absolute; bottom: 28%; left: 50%; transform: translateX(-50%);
+    width: 44px; height: 44px; border-radius: 50%;
+    background: radial-gradient(circle, #ff4d4d, #cc0000);
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2); z-index: 5; transition: opacity 0.3s;
+  }
+  .seal.gone { opacity: 0; }
+
+  /* ============ Сцена 3: финал ============ */
+  .final { text-align: center; max-width: 520px; padding: 10px 20px; width: 100%; }
+  
+  .final h1 {
+    font-size: 46px; color: #e8437f; margin-bottom: 12px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 1s ease forwards 0.3s;
+    text-shadow: 2px 2px 0 rgba(255,255,255,0.8);
+  }
+  .final .greeting {
+    font-size: 18px; color: #5a6a7a; margin-bottom: 8px; font-style: italic;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 1s ease forwards 0.6s;
+  }
+  .final .subtitle {
+    font-size: 20px; line-height: 1.5; color: #4a5a6a; margin-bottom: 4px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 1s ease forwards 0.9s;
+  }
+  .final .subtitle strong { color: #e8437f; font-size: 24px; }
+  
+  /* Текст про дату */
+  .final .date-text {
+    font-size: 18px; color: #2980b9; font-weight: bold; margin-top: 8px; margin-bottom: 15px;
+    opacity: 0; transform: translateY(20px);
+    animation: fadeUp 1s ease forwards 1.2s;
+  }
+
+  /* Аист */
+  .stork-wrap {
+    opacity: 0; transform: translateY(30px) scale(0.9);
+    animation: fadeUp 1.2s ease forwards 1.6s; 
+    margin-top: 10px;
+  }
+  .stork-svg {
+    width: 180px; height: auto;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,0.10));
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes fadeUp { to { opacity: 1; transform: translateY(0) scale(1); } }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+  
+  .final .signature {
+    margin-top: 20px; font-size: 15px; color: #8c7a82;
+    opacity: 0; animation: fadeUp 1s ease forwards 2.2s;
+  }
+
+  @media (max-width: 480px) {
+    .big-btn { font-size: 17px; padding: 18px 28px; }
+    .final h1 { font-size: 36px; }
+    .final .subtitle { font-size: 18px; }
+    .final .subtitle strong { font-size: 21px; }
+    .stork-svg { width: 140px; }
+    .envelope { width: 280px; height: 190px; }
+  }
+</style>
+</head>
+<body>
+
+<canvas id="confetti"></canvas>
+
+<!-- Экран 1 -->
+<div class="scene show" id="scene1">
+  <div class="content">
+    <div class="heart">❤️</div>
+    <button class="big-btn" id="openBtn">Нажми, чтобы узнать что-то важное</button>
+    <p class="hint">Небольшой сюрприз для самых близких</p>
+  </div>
+</div>
+
+<!-- Экран 2 -->
+<div class="scene" id="scene2">
+  <div class="envelope">
+    <div class="env-back"></div>
+    <div class="env-letter">💌</div>
+    <div class="env-front"></div>
+    <div class="env-flap"><span class="seal" id="seal">❤️</span></div>
+  </div>
+</div>
+
+<!-- Экран 3 -->
+<div class="scene" id="scene3">
+  <div class="final">
+    <h1 id="finalTitle">Поздравляем!</h1>
+    <p class="greeting" id="finalGreeting"></p>
+    <p class="subtitle" id="finalSubtitle">Скоро вы станете<br><strong>дедушкой и бабушкой</strong></p>
+    
+    <p class="date-text" id="finalDateText">Ждите в июле-августе 2027</p>
+
+    <!-- Аист, нарисованный кодом (всегда работает) -->
+    <div class="stork-wrap">
+      <svg class="stork-svg" viewBox="0 0 260 280" xmlns="http://www.w3.org/2000/svg">
+        <!-- Ноги -->
+        <line x1="95" y1="210" x2="88" y2="265" stroke="#e67e22" stroke-width="5" stroke-linecap="round"/>
+        <line x1="125" y1="210" x2="132" y2="265" stroke="#e67e22" stroke-width="5" stroke-linecap="round"/>
+        <path d="M88 265 L78 270 M88 265 L88 272 M88 265 L98 270" stroke="#e67e22" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <path d="M132 265 L122 270 M132 265 L132 272 M132 265 L142 270" stroke="#e67e22" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <!-- Хвост -->
+        <path d="M65 175 Q45 185 55 200 Q70 195 75 185 Z" fill="#34495e"/>
+        <!-- Тело -->
+        <ellipse cx="110" cy="180" rx="50" ry="38" fill="#ffffff" stroke="#dcdcdc" stroke-width="2"/>
+        <!-- Крыло -->
+        <path d="M80 175 Q55 185 70 210 Q95 205 110 185 Z" fill="#34495e"/>
+        <!-- Шея -->
+        <path d="M140 155 Q175 115 160 80 Q155 65 145 62" stroke="#ffffff" stroke-width="18" fill="none" stroke-linecap="round"/>
+        <!-- Голова -->
+        <circle cx="142" cy="58" r="16" fill="#ffffff" stroke="#dcdcdc" stroke-width="2"/>
+        <!-- Клюв -->
+        <path d="M155 56 L195 64 L155 70 Z" fill="#e67e22" stroke="#d35400" stroke-width="1"/>
+        <!-- Глаз -->
+        <circle cx="147" cy="53" r="3" fill="#333"/>
+        <circle cx="148" cy="52" r="1" fill="#fff"/>
+        <!-- Свёрток с младенцем -->
+        <g transform="translate(188, 72)">
+          <line x1="0" y1="-8" x2="0" y2="0" stroke="#e67e22" stroke-width="2"/>
+          <path d="M-28 0 Q0 -14 28 0 L24 45 Q0 60 -24 45 Z" fill="#ffc0cb" stroke="#e8a5b8" stroke-width="2"/>
+          <circle cx="0" cy="-4" r="7" fill="#e8a5b8"/>
+          <circle cx="-4" cy="24" r="11" fill="#ffe0b2"/>
+          <circle cx="-9" cy="22" r="1.8" fill="#333"/>
+          <circle cx="1" cy="22" r="1.8" fill="#333"/>
+          <path d="M-9 29 Q-4 32 1 29" stroke="#333" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <path d="M-6 14 Q-4 10 0 13" stroke="#8b5a2b" stroke-width="2" fill="none" stroke-linecap="round"/>
+        </g>
+      </svg>
+    </div>
+
+    <p class="signature" id="finalSignature">С любовью, ваши дети 💕</p>
+  </div>
+</div>
+
+<script>
+/* =============================================
+   НАСТРОЙКИ — меняйте только эти строки
+   ============================================= */
+const CONFIG = {
+  buttonText: "Нажми, чтобы узнать что-то важное",
+  greeting:   "",                                          
+  title:      "Поздравляем!",
+  subtitle:   "Скоро вы станете<br><strong>дедушкой и бабушкой</strong>",
+  dateText:   "Ждите в июле-августе 2027",                 
+  signature:  "С любовью, ваши дети 💕"
+};
+
+// Применяем настройки
+document.getElementById('openBtn').textContent = CONFIG.buttonText;
+document.getElementById('finalTitle').textContent = CONFIG.title;
+document.getElementById('finalSubtitle').innerHTML = CONFIG.subtitle;
+document.getElementById('finalDateText').textContent = CONFIG.dateText;
+document.getElementById('finalSignature').textContent = CONFIG.signature;
+
+const greetEl = document.getElementById('finalGreeting');
+if (CONFIG.greeting) greetEl.textContent = CONFIG.greeting; else greetEl.remove();
+
+/* =============================================
+   КОНФЕТТИ
+   ============================================= */
+const canvas = document.getElementById('confetti');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resize() { canvas.width = innerWidth; canvas.height = innerHeight; }
+resize();
+addEventListener('resize', resize);
+
+const COLORS = ['#ff6b9d', '#e8437f', '#4d96ff', '#6bcb77', '#ffb6c1', '#add8e6', '#ffd93d'];
+
+function burst(x, y, count = 80, power = 1) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const s = (2 + Math.random() * 8) * power;
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * s,
+      vy: Math.sin(a) * s - 4,
+      size: 5 + Math.random() * 7,
+      color: COLORS[Math.floor(Math.random() * COLORS.length)],
+      rot: Math.random() * Math.PI * 2,
+      rotV: (Math.random() - 0.5) * 0.3,
+      life: 1,
+      g: 0.18 + Math.random() * 0.1,
+      rect: Math.random() > 0.5
+    });
+  }
+}
+
+function loop() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx; p.y += p.vy; p.vy += p.g;
+    p.vx *= 0.99; p.rot += p.rotV; p.life -= 0.008;
+    if (p.life <= 0 || p.y > canvas.height + 50) { particles.splice(i, 1); continue; }
+    ctx.save();
+    ctx.translate(p.x, p.y);
+    ctx.rotate(p.rot);
+    ctx.globalAlpha = Math.min(1, p.life * 2);
+    ctx.fillStyle = p.color;
+    if (p.rect) ctx.fillRect(-p.size/2, -p.size/4, p.size, p.size * 0.5);
+    else { ctx.beginPath(); ctx.arc(0, 0, p.size/2, 0, Math.PI*2); ctx.fill(); }
+    ctx.restore();
+  }
+  requestAnimationFrame(loop);
+}
+loop();
+
+function fireworksShow(duration = 5000) {
+  const start = Date.now();
+  (function tick() {
+    if (Date.now() - start > duration) return;
+    burst(Math.random() * canvas.width,
+          Math.random() * canvas.height * 0.5 + canvas.height * 0.1,
+          25, 0.8);
+    setTimeout(tick, 250);
+  })();
+}
+
+/* =============================================
+   ТАЙМЛАЙН АНИМАЦИИ
+   ============================================= */
+const scene1 = document.getElementById('scene1');
+const scene2 = document.getElementById('scene2');
+const scene3 = document.getElementById('scene3');
+const flap   = document.querySelector('.env-flap');
+const seal   = document.getElementById('seal');
+const letter = document.querySelector('.env-letter');
+
+document.getElementById('openBtn').addEventListener('click', () => {
+  scene1.classList.remove('show');
+
+  setTimeout(() => {
+    scene1.style.display = 'none';
+    scene2.classList.add('show');
+
+    setTimeout(() => {
+      seal.classList.add('gone');
+      flap.classList.add('open');
+      burst(innerWidth / 2, innerHeight * 0.5, 110, 1.2);
+      fireworksShow(4000);
+
+      setTimeout(() => {
+        letter.classList.add('slide-up');
+      }, 350);
+
+      setTimeout(() => {
+        scene2.classList.remove('show');
+        scene3.classList.add('show');
+
+        setTimeout(() => {
+          scene2.style.display = 'none';
+          burst(innerWidth * 0.2, innerHeight * 0.35, 60, 1);
+          burst(innerWidth * 0.8, innerHeight * 0.35, 60, 1);
+        }, 650);
+      }, 1500);
+    }, 500);
+  }, 600);
+});
+</script>
+</body>
+</html>
